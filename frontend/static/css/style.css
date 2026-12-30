@@ -390,3 +390,11 @@ a {
         font-size: 27px;
     }
 }
+.hero-logo {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+}
