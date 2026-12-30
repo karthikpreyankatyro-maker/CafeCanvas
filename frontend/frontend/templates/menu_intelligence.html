@@ -1,0 +1,687 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Intelligence | CafeCanvas</title>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8efeb;
+            color: #593d34;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #edddd6;
+            padding: 30px 18px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 700;
+            color: #704b40;
+        }
+
+        .tagline {
+            font-size: 10px;
+            color: #987c70;
+            margin: 8px 0 40px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #a38b80;
+            margin: 25px 12px 12px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: block;
+            text-decoration: none;
+            color: #74594e;
+            padding: 12px 14px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #c98d7a;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            width: calc(100% - 245px);
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #987c70;
+            margin-top: 5px;
+        }
+
+        .top-label {
+            background: #fff9f6;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .section-heading {
+            font-size: 17px;
+            margin: 28px 0 16px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .kpi-card {
+            background: #fff9f6;
+            padding: 23px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(100, 65, 50, 0.05);
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: #987c70;
+            margin-bottom: 13px;
+        }
+
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #704b40;
+        }
+
+        .kpi-note {
+            font-size: 10px;
+            color: #ad897b;
+            margin-top: 9px;
+        }
+
+        .best-card {
+            background: #ead4ca;
+            border-radius: 16px;
+            padding: 22px;
+            margin-top: 20px;
+        }
+
+        .best-label {
+            font-size: 12px;
+            color: #92776c;
+        }
+
+        .best-name {
+            font-size: 23px;
+            font-weight: 700;
+            margin-top: 7px;
+            color: #704b40;
+        }
+
+        .best-revenue {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #805e51;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: #fff9f6;
+            padding: 22px;
+            border-radius: 17px;
+            box-shadow: 0 4px 15px rgba(100, 65, 50, 0.05);
+            min-width: 0;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .chart-subtitle {
+            font-size: 10px;
+            color: #a38b80;
+        }
+
+        .chart {
+            width: 100%;
+            height: 340px;
+        }
+
+        .table-card {
+            background: #fff9f6;
+            padding: 22px;
+            border-radius: 17px;
+            box-shadow: 0 4px 15px rgba(100, 65, 50, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            min-width: 450px;
+        }
+
+        th {
+            background: #f2e4de;
+            color: #704b40;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: left;
+            padding: 14px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #f0e4df;
+            font-size: 12px;
+            color: #74594e;
+        }
+
+        tr:hover td {
+            background: #fcf3ef;
+        }
+
+        .rank {
+            background: #ead4ca;
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .insight-card {
+            background: #fff9f6;
+            padding: 21px;
+            border-radius: 15px;
+            border-left: 4px solid #c98d7a;
+        }
+
+        .insight-card h4 {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .insight-card p {
+            font-size: 11px;
+            line-height: 1.8;
+            color: #92776c;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 45px 10px;
+            color: #987c70;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px 0 10px;
+            font-size: 11px;
+            color: #a38b80;
+        }
+
+        @media(max-width: 1050px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .chart-grid,
+            .insight-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">☕ CafeCanvas</div>
+
+        <div class="tagline">
+            Your café, understood through data.
+        </div>
+
+        <div class="nav-title">Workspace</div>
+
+        <a href="/" class="nav-link">⌂ Home</a>
+        <a href="/dashboard" class="nav-link">▦ Dashboard</a>
+        <a href="/sales-studio" class="nav-link">◷ Sales Studio</a>
+
+        <div class="nav-title">Insights</div>
+
+        <a href="/menu-intelligence" class="nav-link active">✧ Menu Intelligence</a>
+
+    
+        <a href="/customer-voice" class="nav-link">♡ Customer Voice</a>
+        <a href="/stocksense" class="nav-link">▣ StockSense</a>
+        <a href="/canvas-advisor" class="nav-link">✦ Canvas Advisor</a>
+        <a href="/smart-reports" class="nav-link">▤ Smart Reports</a>
+        <a href="/demand-forecasting" class="nav-link">📈 Demand Forecasting</a>
+        <a href="/ai-assistant" class="nav-link">🤖 Canvas AI Assistant</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <div class="page-title">Menu Intelligence</div>
+                <div class="subtitle">
+                    Discover which menu items drive your café's revenue.
+                </div>
+            </div>
+
+            <div class="top-label">☕ CafeCanvas Analytics</div>
+        </div>
+
+        <h3 class="section-heading">
+            Menu Performance Overview
+        </h3>
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+                <div class="kpi-label">Total Menu Items</div>
+                <div class="kpi-value">
+                    {{ total_items }}
+                </div>
+                <div class="kpi-note">Items with valid sales data</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Total Menu Revenue</div>
+                <div class="kpi-value">
+                    ₹{{ "%.2f"|format(total_revenue) }}
+                </div>
+                <div class="kpi-note">Revenue from identified menu items</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Total Quantity Sold</div>
+                <div class="kpi-value">
+                    {{ "{:,.0f}".format(total_quantity) }}
+                </div>
+                <div class="kpi-note">Units across menu items</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Best-Selling Item</div>
+                <div class="kpi-value">
+                    {% if best_item %}
+                        {{ best_item.item }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </div>
+                <div class="kpi-note">Ranked by revenue</div>
+            </div>
+
+        </section>
+
+        <section class="best-card">
+            <div class="best-label">
+                ✨ TOP PERFORMING MENU ITEM
+            </div>
+
+            {% if best_item %}
+                <div class="best-name">
+                    {{ best_item.item }}
+                </div>
+
+                <div class="best-revenue">
+                    Revenue: ₹{{ "%.2f"|format(best_item.revenue) }}
+                    &nbsp; | &nbsp;
+                    Quantity sold: {{ "{:,.0f}".format(best_item.quantity) }}
+                </div>
+            {% else %}
+                <div class="best-name">No sales data available</div>
+            {% endif %}
+        </section>
+
+        <h3 class="section-heading">
+            Menu Sales Analytics
+        </h3>
+
+        <section class="chart-grid">
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    Revenue by Menu Item
+                </div>
+
+                <div class="chart-subtitle">
+                    Compare revenue generated by each item.
+                </div>
+
+                <div id="revenueChart" class="chart"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">
+                    Quantity Sold by Item
+                </div>
+
+                <div class="chart-subtitle">
+                    Compare the number of units sold.
+                </div>
+
+                <div id="quantityChart" class="chart"></div>
+            </div>
+
+        </section>
+
+        <h3 class="section-heading">
+            Complete Menu Performance
+        </h3>
+
+        <section class="table-card">
+
+            <div class="chart-title">
+                Menu Item Performance Table
+            </div>
+
+            <div class="chart-subtitle">
+                Revenue and quantity information from your sales database.
+            </div>
+
+            {% if menu_items %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Menu Item</th>
+                        <th>Revenue</th>
+                        <th>Quantity Sold</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in menu_items %}
+                    <tr>
+                        <td>
+                            <span class="rank">{{ loop.index }}</span>
+                        </td>
+
+                        <td>{{ item.item }}</td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(item.revenue) }}
+                        </td>
+
+                        <td>
+                            {{ "{:,.0f}".format(item.quantity) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+
+            <div class="empty-message">
+                No menu sales records are available.
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <h3 class="section-heading">
+            Menu Insights
+        </h3>
+
+        <section class="insight-grid">
+
+            <div class="insight-card">
+                <h4>🏆 Highest Revenue Item</h4>
+
+                <p>
+                    {% if best_item %}
+                        {{ best_item.item }} generates the highest
+                        recorded menu revenue of
+                        ₹{{ "%.2f"|format(best_item.revenue) }}.
+                    {% else %}
+                        No item performance data is available yet.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="insight-card">
+                <h4>📊 Menu Performance</h4>
+
+                <p>
+                    Your database contains {{ total_items }}
+                    distinct menu items with valid sales data
+                    and {{ "{:,.0f}".format(total_quantity) }}
+                    recorded units sold.
+                </p>
+            </div>
+
+            <div class="insight-card">
+                <h4>📉 Lowest Revenue Items</h4>
+
+                <p>
+                    {% if low_items %}
+                        {% for item in low_items %}
+                            {{ item.item }}
+                            (₹{{ "%.2f"|format(item.revenue) }})
+                            {% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        No low-performing item data is available.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="insight-card">
+                <h4>💡 Business Suggestion</h4>
+
+                <p>
+                    Compare revenue and quantity sold before
+                    making menu changes. Lower revenue alone
+                    does not necessarily mean an item is
+                    unprofitable; ingredient costs and margins
+                    are not yet included in this analysis.
+                </p>
+            </div>
+
+        </section>
+
+        <div class="footer">
+            CafeCanvas © 2026 | Your café, understood through data. 🤎
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    const itemLabels = {{ item_labels | tojson }};
+    const itemRevenues = {{ item_revenues | tojson }};
+    const itemQuantities = {{ item_quantities | tojson }};
+
+    const chartLayout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: {
+            family: 'Poppins, sans-serif',
+            color: '#704b40',
+            size: 10
+        },
+        margin: { t: 15, r: 20, b: 55, l: 65 },
+        autosize: true
+    };
+
+    if (itemLabels.length > 0) {
+
+        Plotly.newPlot(
+            'revenueChart',
+            [{
+                x: itemRevenues,
+                y: itemLabels,
+                type: 'bar',
+                orientation: 'h',
+                marker: {
+                    color: '#bd806c'
+                },
+                hovertemplate:
+                    '%{y}<br>Revenue: ₹%{x:,.2f}<extra></extra>'
+            }],
+            {
+                ...chartLayout,
+                xaxis: {
+                    title: 'Revenue (₹)',
+                    gridcolor: '#f1e5df'
+                },
+                yaxis: {
+                    autorange: 'reversed'
+                }
+            },
+            {
+                responsive: true,
+                displayModeBar: false
+            }
+        );
+
+        Plotly.newPlot(
+            'quantityChart',
+            [{
+                labels: itemLabels,
+                values: itemQuantities,
+                type: 'pie',
+                hole: 0.55,
+                marker: {
+                    colors: [
+                        '#b97865',
+                        '#d9a99a',
+                        '#e8c9bb',
+                        '#8f6558',
+                        '#cba58f',
+                        '#e4b9a9',
+                        '#a97969',
+                        '#f0d7ca'
+                    ]
+                },
+                textinfo: 'label+percent',
+                hovertemplate:
+                    '%{label}<br>Quantity: %{value:,.0f}<extra></extra>'
+            }],
+            {
+                ...chartLayout,
+                showlegend: true,
+                legend: {
+                    orientation: 'h',
+                    y: -0.15
+                },
+                margin: { t: 15, r: 15, b: 65, l: 15 }
+            },
+            {
+                responsive: true,
+                displayModeBar: false
+            }
+        );
+
+    } else {
+
+        document.getElementById('revenueChart').innerHTML =
+            '<div class="empty-message">No revenue data available.</div>';
+
+        document.getElementById('quantityChart').innerHTML =
+            '<div class="empty-message">No quantity data available.</div>';
+
+    }
+
+</script>
+
+</body>
+</html>

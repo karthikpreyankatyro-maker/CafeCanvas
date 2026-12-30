@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Studio | CafeCanvas</title>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8efeb;
+            color: #593d34;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #edddd6;
+            padding: 30px 18px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #704b40;
+        }
+
+        .tagline {
+            font-size: 10px;
+            color: #987c70;
+            margin-bottom: 40px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #a38b80;
+            margin: 25px 12px 12px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: block;
+            text-decoration: none;
+            color: #74594e;
+            padding: 12px 14px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #c98d7a;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            width: calc(100% - 245px);
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #987c70;
+            margin-top: 5px;
+        }
+
+        .date-label {
+            background: #fff9f6;
+            padding: 10px 17px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .filter-panel {
+            background: #fff9f6;
+            padding: 22px;
+            border-radius: 17px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(100, 65, 50, 0.05);
+        }
+
+        .filter-heading {
+            font-size: 15px;
+            margin-bottom: 17px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto auto;
+            gap: 13px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 7px;
+            color: #92776c;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ead8d0;
+            border-radius: 9px;
+            background: #fffdfb;
+            color: #593d34;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 19px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12px;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .apply-btn {
+            background: #b97865;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #eee0da;
+            color: #704b40;
+        }
+
+        .section-heading {
+            font-size: 17px;
+            margin: 27px 0 16px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .kpi-card {
+            background: #fff9f6;
+            padding: 23px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(100, 65, 50, 0.05);
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: #987c70;
+            margin-bottom: 13px;
+        }
+
+        .kpi-value {
+            font-size: 23px;
+            font-weight: 700;
+            color: #704b40;
+        }
+
+        .kpi-note {
+            font-size: 10px;
+            color: #ad897b;
+            margin-top: 9px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: #fff9f6;
+            padding: 22px;
+            border-radius: 17px;
+            box-shadow: 0 4px 15px rgba(100, 65, 50, 0.05);
+            min-width: 0;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .chart-subtitle {
+            font-size: 10px;
+            color: #a38b80;
+        }
+
+        .chart {
+            width: 100%;
+            height: 310px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px 0 10px;
+            font-size: 11px;
+            color: #a38b80;
+        }
+
+        @media(max-width: 1050px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filters {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .kpi-grid,
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">☕ CafeCanvas</div>
+        <div class="tagline">Your café, understood through data.</div>
+
+        <div class="nav-title">Workspace</div>
+
+        <a href="/" class="nav-link">⌂ Home</a>
+        <a href="/dashboard" class="nav-link">▦ Dashboard</a>
+        <a href="/sales-studio" class="nav-link active">◷ Sales Studio</a>
+
+        <div class="nav-title">Insights</div>
+    
+        <a href="/menu-intelligence" class="nav-link">✧ Menu Intelligence</a>
+        <a href="/customer-voice" class="nav-link">♡ Customer Voice</a>
+        <a href="/stocksense" class="nav-link">▣ StockSense</a>
+        <a href="/canvas-advisor" class="nav-link">✦ Canvas Advisor</a>
+        <a href="/smart-reports" class="nav-link">▤ Smart Reports</a>
+        <a href="/demand-forecasting" class="nav-link">📈 Demand Forecasting</a>
+        <a href="/ai-assistant" class="nav-link">🤖 Canvas AI Assistant</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <div class="page-title">Sales Studio</div>
+                <div class="subtitle">
+                    Explore your café's sales performance and revenue trends.
+                </div>
+            </div>
+
+            <div class="date-label">☕ CafeCanvas Analytics</div>
+        </div>
+
+        <section class="filter-panel">
+
+            <div class="filter-heading">✧ Filter Your Sales Data</div>
+
+            <form method="GET" action="/sales-studio" class="filters">
+
+                <div class="filter-group">
+                    <label>Month</label>
+                    <select name="month">
+                        <option value="">All Months</option>
+                        {% for month in filters.months %}
+                        <option value="{{ month }}"
+                            {% if selected_month == month %}selected{% endif %}>
+                            {{ month }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Location</label>
+                    <select name="location">
+                        <option value="">All Locations</option>
+                        {% for location in filters.locations %}
+                        <option value="{{ location }}"
+                            {% if selected_location == location %}selected{% endif %}>
+                            {{ location }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Payment Method</label>
+                    <select name="payment_method">
+                        <option value="">All Payment Methods</option>
+                        {% for payment in filters.payment_methods %}
+                        <option value="{{ payment }}"
+                            {% if selected_payment == payment %}selected{% endif %}>
+                            {{ payment }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn apply-btn">
+                    Apply Filters
+                </button>
+
+                <a href="/sales-studio" class="btn reset-btn">
+                    Reset
+                </a>
+
+            </form>
+        </section>
+
+        <h3 class="section-heading">Sales Performance Overview</h3>
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value">
+                    ₹{{ "%.2f"|format(data.total_sales or 0) }}
+                </div>
+                <div class="kpi-note">Total sales value</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Valid Transactions</div>
+                <div class="kpi-value">
+                    {{ "{:,}".format(data.valid_transactions or 0) }}
+                </div>
+                <div class="kpi-note">Recorded sales transactions</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Total Quantity Sold</div>
+                <div class="kpi-value">
+                    {{ "{:,}".format(data.total_quantity or 0) }}
+                </div>
+                <div class="kpi-note">Total units sold</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Average Transaction Value</div>
+                <div class="kpi-value">
+                    ₹{{ "%.2f"|format(data.average_transaction or 0) }}
+                </div>
+                <div class="kpi-note">Average value per transaction</div>
+            </div>
+
+        </section>
+
+        <h3 class="section-heading">Visual Sales Analytics</h3>
+
+        <section class="chart-grid">
+
+            <div class="chart-card">
+                <div class="chart-title">Monthly Revenue Trend</div>
+                <div class="chart-subtitle">
+                    Understand how your revenue changes over time.
+                </div>
+                <div id="monthlyChart" class="chart"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Payment Method Analysis</div>
+                <div class="chart-subtitle">
+                    Revenue contribution by payment method.
+                </div>
+                <div id="paymentChart" class="chart"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Location-wise Revenue</div>
+                <div class="chart-subtitle">
+                    Compare in-store and takeaway sales.
+                </div>
+                <div id="locationChart" class="chart"></div>
+            </div>
+
+        </section>
+
+        <div class="footer">
+            CafeCanvas © 2026 | Your café, understood through data. 🤎
+        </div>
+
+    </main>
+</div>
+
+<script>
+    const monthlyLabels = {{ data.monthly_labels | tojson }};
+    const monthlyValues = {{ data.monthly_values | tojson }};
+
+    const paymentLabels = {{ data.payment_labels | tojson }};
+    const paymentValues = {{ data.payment_values | tojson }};
+
+    const locationLabels = {{ data.location_labels | tojson }};
+    const locationValues = {{ data.location_values | tojson }};
+
+    const layoutBase = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: {
+            family: 'Poppins, sans-serif',
+            color: '#704b40',
+            size: 10
+        },
+        margin: { t: 20, r: 15, b: 55, l: 55 },
+        autosize: true
+    };
+
+    if (monthlyLabels.length > 0) {
+        Plotly.newPlot('monthlyChart', [{
+            x: monthlyLabels,
+            y: monthlyValues,
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: {
+                color: '#b97865',
+                width: 3,
+                shape: 'spline'
+            },
+            marker: {
+                color: '#b97865',
+                size: 8
+            },
+            fill: 'tozeroy',
+            fillcolor: 'rgba(185,120,101,0.10)',
+            hovertemplate: '%{x}<br>Revenue: ₹%{y:,.2f}<extra></extra>'
+        }], {
+            ...layoutBase,
+            xaxis: { title: 'Month', gridcolor: '#f1e5df' },
+            yaxis: { title: 'Revenue (₹)', gridcolor: '#f1e5df' }
+        }, { responsive: true, displayModeBar: false });
+    } else {
+        document.getElementById('monthlyChart').innerHTML =
+            '<p style="text-align:center;padding:100px 10px;color:#987c70">No monthly sales data available.</p>';
+    }
+
+    function createDonut(elementId, labels, values) {
+        if (labels.length > 0) {
+            Plotly.newPlot(elementId, [{
+                labels: labels,
+                values: values,
+                type: 'pie',
+                hole: 0.58,
+                marker: {
+                    colors: ['#b97865', '#d9a99a', '#e8c9bb', '#8f6558', '#cba58f']
+                },
+                textinfo: 'label+percent',
+                hovertemplate: '%{label}<br>Revenue: ₹%{value:,.2f}<extra></extra>'
+            }], {
+                ...layoutBase,
+                showlegend: true,
+                legend: { orientation: 'h', y: -0.15 },
+                margin: { t: 15, r: 15, b: 65, l: 15 }
+            }, { responsive: true, displayModeBar: false });
+        } else {
+            document.getElementById(elementId).innerHTML =
+                '<p style="text-align:center;padding:100px 10px;color:#987c70">No sales data available.</p>';
+        }
+    }
+
+    createDonut('paymentChart', paymentLabels, paymentValues);
+    createDonut('locationChart', locationLabels, locationValues);
+</script>
+
+</body>
+</html>

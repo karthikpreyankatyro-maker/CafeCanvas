@@ -1,0 +1,717 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Canvas AI Assistant | CafeCanvas</title>
+
+    <!-- MARKDOWN AND HTML SANITIZATION -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f8eff0;
+            color: #493536;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+            color: #79515b;
+        }
+
+        .back-link {
+            color: #79515b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #b16d7b;
+        }
+
+        .chat-card {
+            background: #fffdfb;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(91, 57, 61, 0.09);
+            overflow: hidden;
+            border: 1px solid #f0dfe1;
+        }
+
+        /* HEADER */
+
+        .chat-header {
+            background: #ead5d9;
+            padding: 25px;
+        }
+
+        .chat-header h1 {
+            margin: 0 0 8px;
+            font-size: 25px;
+            color: #65434b;
+        }
+
+        .chat-header p {
+            margin: 0;
+            color: #765d62;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 13px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #f7eeee;
+            color: #547a5b;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* CHAT AREA */
+
+        .chat-area {
+            height: 470px;
+            overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 15px 19px;
+            border-radius: 15px;
+            line-height: 1.7;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .bot {
+            align-self: flex-start;
+            background: #f5e9e9;
+            color: #493536;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: #916b73;
+            color: white;
+            border-bottom-right-radius: 4px;
+            white-space: pre-wrap;
+        }
+
+        /* FORMATTED AI ANSWERS */
+
+        .bot h1,
+        .bot h2,
+        .bot h3 {
+            color: #79515b;
+            margin: 15px 0 8px;
+            line-height: 1.4;
+        }
+
+        .bot h1 {
+            font-size: 19px;
+        }
+
+        .bot h2 {
+            font-size: 17px;
+        }
+
+        .bot h3 {
+            font-size: 15px;
+        }
+
+        .bot p {
+            margin: 0 0 12px;
+        }
+
+        .bot p:last-child {
+            margin-bottom: 0;
+        }
+
+        .bot strong {
+            color: #704953;
+            font-weight: 700;
+        }
+
+        .bot ul,
+        .bot ol {
+            padding-left: 23px;
+            margin: 9px 0 14px;
+        }
+
+        .bot li {
+            margin-bottom: 7px;
+        }
+
+        .bot hr {
+            border: 0;
+            border-top: 1px solid #e4cdd1;
+            margin: 15px 0;
+        }
+
+        .bot code {
+            background: #eadadd;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .bot blockquote {
+            margin: 10px 0;
+            padding: 8px 13px;
+            border-left: 3px solid #b77d89;
+            background: #f8eff0;
+        }
+
+        /* LOADING */
+
+        .typing {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #79515b;
+        }
+
+        .typing span {
+            width: 7px;
+            height: 7px;
+            background: #a77b85;
+            border-radius: 50%;
+            animation: bounce 1s infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* SUGGESTIONS */
+
+        .suggestions {
+            padding: 0 25px 20px;
+        }
+
+        .suggestions p {
+            font-size: 13px;
+            color: #8b7175;
+            margin-bottom: 12px;
+        }
+
+        .suggestion-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .suggestion {
+            background: #fff7f5;
+            border: 1px solid #e9d4d6;
+            color: #79515b;
+            border-radius: 20px;
+            padding: 9px 13px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .suggestion:hover {
+            background: #ead5d9;
+        }
+
+        .suggestion:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* INPUT */
+
+        .input-area {
+            padding: 20px 25px;
+            border-top: 1px solid #f0e3e3;
+            display: flex;
+            gap: 12px;
+        }
+
+        #question {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid #e6d4d6;
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        #question:focus {
+            border-color: #a77b85;
+        }
+
+        #sendButton {
+            background: #916b73;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 23px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        #sendButton:hover {
+            background: #79515b;
+        }
+
+        #sendButton:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* FOOTER */
+
+        .note {
+            text-align: center;
+            color: #987f82;
+            font-size: 11px;
+            padding: 0 15px 20px;
+            line-height: 1.5;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+
+            .page {
+                padding: 15px 10px;
+            }
+
+            .chat-header {
+                padding: 19px;
+            }
+
+            .chat-header h1 {
+                font-size: 21px;
+            }
+
+            .chat-area {
+                height: 55vh;
+                padding: 15px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .suggestions {
+                padding: 0 15px 15px;
+            }
+
+            .input-area {
+                padding: 15px;
+            }
+
+            #sendButton {
+                padding: 0 15px;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+            }
+        }
+
+    
+        .module-navigation{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:12px;background:#f3e4dd;border:1px solid #ebd9d0;border-radius:14px}
+        .module-navigation a{color:#593d34;text-decoration:none;font-size:12px;font-weight:600;padding:9px 11px;border-radius:9px;background:#fff9f6}
+        .module-navigation a:hover{color:white;background:#c98268}
+        @media(max-width:600px){.module-navigation{gap:6px}.module-navigation a{font-size:11px;padding:8px}}
+
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- TOP BAR -->
+
+    <div class="topbar">
+
+        <div class="brand">
+            ☕ CafeCanvas
+        </div>
+
+        <a class="back-link"
+           href="{{ url_for('dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- CHAT CARD -->
+
+    <div class="chat-card">
+
+        <!-- HEADER -->
+
+        <div class="chat-header">
+
+            <h1>✨ Canvas AI Assistant</h1>
+
+            <p>
+                Your intelligent café business companion.
+                Ask questions about sales, menu performance,
+                customer feedback and inventory.
+            </p>
+
+            <span class="status">
+                ● AI Assistant Ready
+            </span>
+
+        </div>
+
+
+        <!-- CHAT AREA -->
+
+        <div class="chat-area" id="chatArea">
+
+            <div class="message bot">
+
+                Hello! Welcome to Canvas AI. ☕
+
+                I'm here to help you understand your café business.
+
+                Ask me anything about your sales, menu,
+                customer feedback or inventory!
+
+            </div>
+
+        </div>
+
+
+        <!-- SUGGESTED QUESTIONS -->
+
+        <div class="suggestions">
+
+            <p>Try asking:</p>
+
+            <div class="suggestion-list">
+
+                <button class="suggestion"
+                    onclick="useSuggestion(this)">
+                    Which item generates the highest revenue?
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion(this)">
+                    What is my total sales revenue?
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion(this)">
+                    Which ingredients need restocking?
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion(this)">
+                    Give me suggestions to improve sales.
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- MESSAGE INPUT -->
+
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="question"
+                placeholder="Ask Canvas AI anything..."
+                maxlength="1000"
+                autocomplete="off"
+            >
+
+            <button id="sendButton"
+                    onclick="sendMessage()">
+                Send ➤
+            </button>
+
+        </div>
+
+
+        <!-- DISCLAIMER -->
+
+        <div class="note">
+
+            AI responses are generated from available CafeCanvas data.
+            Customer review and inventory information includes demo data.
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHAT JAVASCRIPT -->
+
+<script>
+
+    const chatArea = document.getElementById("chatArea");
+
+    const questionInput = document.getElementById("question");
+
+    const sendButton = document.getElementById("sendButton");
+
+    const suggestionButtons =
+        document.querySelectorAll(".suggestion");
+
+
+    // =====================================
+    // ADD USER MESSAGE
+    // =====================================
+
+    function addUserMessage(message) {
+
+        const element = document.createElement("div");
+
+        element.className = "message user";
+
+        element.textContent = message;
+
+        chatArea.appendChild(element);
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+    }
+
+
+    // =====================================
+    // ADD FORMATTED AI MESSAGE
+    // =====================================
+
+    function addBotMessage(message) {
+
+        const element = document.createElement("div");
+
+        element.className = "message bot";
+
+        if (window.marked && window.DOMPurify) {
+
+            const html = marked.parse(message);
+
+            element.innerHTML = DOMPurify.sanitize(html);
+
+        } else {
+
+            element.textContent = message;
+
+        }
+
+        chatArea.appendChild(element);
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        return element;
+
+    }
+
+
+    // =====================================
+    // LOADING INDICATOR
+    // =====================================
+
+    function addLoadingMessage() {
+
+        const element = document.createElement("div");
+
+        element.className = "message bot";
+
+        element.innerHTML = `
+            <div class="typing">
+                Canvas AI is thinking
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        `;
+
+        chatArea.appendChild(element);
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        return element;
+
+    }
+
+
+    // =====================================
+    // SUGGESTED QUESTIONS
+    // =====================================
+
+    function useSuggestion(button) {
+
+        if (sendButton.disabled) {
+            return;
+        }
+
+        questionInput.value = button.textContent.trim();
+
+        sendMessage();
+
+    }
+
+
+    // =====================================
+    // SEND MESSAGE TO FLASK
+    // =====================================
+
+    async function sendMessage() {
+
+        const question = questionInput.value.trim();
+
+        if (!question || sendButton.disabled) {
+            return;
+        }
+
+        addUserMessage(question);
+
+        questionInput.value = "";
+
+        sendButton.disabled = true;
+
+        suggestionButtons.forEach(button => {
+            button.disabled = true;
+        });
+
+        const loadingMessage = addLoadingMessage();
+
+        try {
+
+            const response = await fetch("/api/ai-chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    question: question
+                })
+
+            });
+
+            const data = await response.json();
+
+            loadingMessage.remove();
+
+            if (!response.ok) {
+
+                addBotMessage(
+                    data.answer || data.error ||
+                    "Something went wrong. Please try again."
+                );
+
+            } else {
+
+                addBotMessage(
+                    data.answer || "No response received."
+                );
+
+            }
+
+        } catch (error) {
+
+            loadingMessage.remove();
+
+            addBotMessage(
+                "Sorry, I couldn't connect to the AI service. " +
+                "Please check your internet connection and try again."
+            );
+
+            console.error("Chat error:", error);
+
+        } finally {
+
+            sendButton.disabled = false;
+
+            suggestionButtons.forEach(button => {
+                button.disabled = false;
+            });
+
+            questionInput.focus();
+
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+        }
+
+    }
+
+
+    // =====================================
+    // ENTER KEY SUPPORT
+    // =====================================
+
+    questionInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter" && !event.shiftKey) {
+
+            event.preventDefault();
+
+            sendMessage();
+
+        }
+
+    });
+
+
+</script>
+
+</body>
+</html>
