@@ -10,3 +10,4 @@ gunicorn
 pandas
 reportlab
 python-dotenv
+google-genai
