@@ -1,0 +1,51 @@
+Ingredient,Category,Current Stock,Unit,Minimum Stock,Unit Cost (INR),Supplier,Last Restocked
+Coffee Beans,Beverage,20.0,kg,5.0,400.0,Demo Supplier A,2026-11-02
+Milk,Dairy,30.0,litres,10.0,65.0,Demo Supplier B,2026-10-30
+Sugar,Dry Goods,15.0,kg,4.0,48.0,Demo Supplier A,2026-10-22
+Tea Powder,Beverage,10.0,kg,3.0,320.0,Demo Supplier A,2026-10-20
+Bread,Bakery,50.0,packets,15.0,35.0,Demo Bakery,2026-11-01
+Cheese,Dairy,8.0,kg,3.0,420.0,Demo Supplier B,2026-10-28
+Chocolate Syrup,Toppings,5.0,litres,2.0,280.0,Demo Supplier C,2026-10-18
+Butter,Dairy,12.0,kg,4.0,510.0,Demo Supplier B,2026-10-26
+All-purpose Flour,Baking,25.0,kg,8.0,52.0,Demo Supplier A,2026-10-27
+Eggs,Dairy & Eggs,120.0,pieces,30.0,7.0,Demo Farm,2026-10-31
+Tomatoes,Vegetables,9.0,kg,5.0,40.0,Demo Produce Market,2026-11-01
+Onions,Vegetables,18.0,kg,5.0,32.0,Demo Produce Market,2026-10-31
+Lettuce,Vegetables,4.0,kg,3.0,90.0,Demo Produce Market,2026-11-01
+Chicken,Meat,6.0,kg,4.0,260.0,Demo Meat Supplier,2026-10-31
+Mayonnaise,Condiments,7.0,litres,2.0,180.0,Demo Supplier C,2026-10-24
+Cooking Oil,Cooking Essentials,14.0,litres,5.0,145.0,Demo Supplier A,2026-10-23
+Salt,Dry Goods,6.0,kg,2.0,22.0,Demo Supplier A,2026-10-19
+Vanilla Extract,Baking,2.0,litres,1.0,650.0,Demo Supplier C,2026-10-15
+Strawberry,Fruits,3.0,kg,2.0,160.0,Demo Produce Market,2026-11-01
+Paper Cups,Packaging,200.0,pieces,50.0,2.0,Demo Packaging Co.,2026-10-29
+Cocoa Powder,Baking,6.0,kg,2.0,380.0,Demo Supplier C,2026-10-21
+Caramel Syrup,Toppings,4.0,litres,2.0,310.0,Demo Supplier C,2026-10-17
+Hazelnut Syrup,Toppings,3.0,litres,1.0,340.0,Demo Supplier C,2026-10-16
+Whipping Cream,Dairy,5.0,litres,2.0,240.0,Demo Supplier B,2026-10-31
+Yogurt,Dairy,8.0,kg,3.0,110.0,Demo Supplier B,2026-10-30
+Paneer,Dairy,7.0,kg,3.0,320.0,Demo Supplier B,2026-10-30
+Cucumber,Vegetables,6.0,kg,2.0,35.0,Demo Produce Market,2026-11-01
+Capsicum,Vegetables,5.0,kg,2.0,70.0,Demo Produce Market,2026-11-01
+Carrot,Vegetables,8.0,kg,3.0,45.0,Demo Produce Market,2026-10-31
+Potatoes,Vegetables,20.0,kg,6.0,30.0,Demo Produce Market,2026-10-31
+Mushrooms,Vegetables,4.0,kg,2.0,150.0,Demo Produce Market,2026-10-31
+Apples,Fruits,6.0,kg,2.0,140.0,Demo Produce Market,2026-10-31
+Bananas,Fruits,12.0,dozen,4.0,55.0,Demo Produce Market,2026-11-01
+Oranges,Fruits,7.0,kg,2.0,80.0,Demo Produce Market,2026-10-31
+Lemons,Fruits,5.0,kg,2.0,90.0,Demo Produce Market,2026-11-01
+Mint Leaves,Herbs,1.5,kg,0.5,180.0,Demo Produce Market,2026-11-01
+Coriander,Herbs,2.0,kg,0.5,100.0,Demo Produce Market,2026-11-01
+Chilli Flakes,Seasonings,2.0,kg,0.5,260.0,Demo Supplier A,2026-10-20
+Black Pepper,Seasonings,1.5,kg,0.5,420.0,Demo Supplier A,2026-10-19
+Oregano,Seasonings,1.0,kg,0.3,550.0,Demo Supplier A,2026-10-18
+Tomato Ketchup,Condiments,8.0,litres,2.0,95.0,Demo Supplier C,2026-10-24
+Mustard Sauce,Condiments,3.0,litres,1.0,160.0,Demo Supplier C,2026-10-23
+Maple Syrup,Toppings,2.0,litres,1.0,520.0,Demo Supplier C,2026-10-16
+Almonds,Nuts,3.0,kg,1.0,780.0,Demo Supplier A,2026-10-22
+Cashews,Nuts,2.5,kg,1.0,850.0,Demo Supplier A,2026-10-22
+Raisins,Dry Goods,3.0,kg,1.0,210.0,Demo Supplier A,2026-10-21
+Rice,Dry Goods,15.0,kg,5.0,62.0,Demo Supplier A,2026-10-25
+Pasta,Dry Goods,10.0,kg,3.0,115.0,Demo Supplier A,2026-10-25
+Paper Napkins,Packaging,500.0,pieces,100.0,0.5,Demo Packaging Co.,2026-10-29
+Takeaway Boxes,Packaging,150.0,pieces,40.0,4.0,Demo Packaging Co.,2026-10-29

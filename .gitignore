@@ -1,0 +1,23 @@
+# Environment variables and secrets
+backend/.env
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+# Local environment and editor
+.vscode/
+venv/
+
+# Temporary copies and generated files
+frontend.zip
+*.png
+cafecanvas_audit_summary.txt
+cafecanvas_pipeline (2).py
+inventory_demo.csv.csv
+# Generated PDF reports
+generated_reports/

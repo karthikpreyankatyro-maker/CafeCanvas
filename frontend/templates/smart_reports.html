@@ -1,0 +1,536 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Reports | CafeCanvas</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #fbf3ef;
+            color: #57352f;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #ead5cf;
+            padding: 25px 15px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            font-size: 11px;
+            color: #98746c;
+            margin-bottom: 40px;
+        }
+
+        .nav-heading {
+            font-size: 10px;
+            color: #a17e75;
+            margin: 25px 0 12px;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            display: block;
+            text-decoration: none;
+            color: #65433c;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #fffaf8;
+            color: #a45e53;
+        }
+
+        .main {
+            flex: 1;
+            padding: 28px;
+            min-width: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #98776f;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .header-label {
+            background: #f0ded8;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .welcome {
+            background: linear-gradient(110deg, #ead5cf, #f5e8df);
+            padding: 28px;
+            border-radius: 18px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #805e55;
+            max-width: 750px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 28px 0 16px;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .report-card {
+            background: #fffdfc;
+            padding: 23px;
+            border-radius: 17px;
+            box-shadow: 0 5px 18px rgba(92, 56, 46, 0.05);
+            border: 1px solid #f4e9e4;
+            min-height: 175px;
+        }
+
+        .report-icon {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .report-card h3 {
+            font-size: 15px;
+            margin-bottom: 9px;
+        }
+
+        .report-card p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #98776f;
+            margin-bottom: 15px;
+        }
+
+        .report-tag {
+            display: inline-block;
+            background: #f5e6df;
+            color: #9b655a;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 14px;
+            background: #87564b;
+            color: #fffaf8;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: #6f433a;
+            transform: translateY(-1px);
+        }
+
+        .overview {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .overview-card {
+            background: #fffdfc;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(92, 56, 46, 0.05);
+        }
+
+        .overview-card h3 {
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .overview-card p {
+            font-size: 12px;
+            color: #98776f;
+            line-height: 1.6;
+        }
+
+        .recent {
+            background: #fffdfc;
+            padding: 24px;
+            border-radius: 16px;
+            margin-top: 18px;
+            box-shadow: 0 5px 18px rgba(92, 56, 46, 0.05);
+        }
+
+        .recent p {
+            font-size: 13px;
+            color: #98776f;
+            line-height: 1.7;
+        }
+
+        .note {
+            background: #f1e2dc;
+            padding: 17px;
+            border-radius: 12px;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #805e55;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1000px) {
+            .report-grid,
+            .overview {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .report-grid,
+            .overview {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">☕ CafeCanvas</div>
+        <div class="tagline">Your café, understood through data.</div>
+
+        <div class="nav-heading">WORKSPACE</div>
+
+        <a href="/dashboard" class="nav-item">⌂ Dashboard</a>
+        <a href="/sales-studio" class="nav-item">▦ Sales Studio</a>
+        <a href="/menu-intelligence" class="nav-item">✧ Menu Intelligence</a>
+        <a href="/customer-voice" class="nav-item">♡ Customer Voice</a>
+
+        <div class="nav-heading">MANAGEMENT</div>
+
+        <a href="/stocksense" class="nav-item">▣ StockSense</a>
+        <a href="/canvas-advisor" class="nav-item">✦ Canvas Advisor</a>
+        <a href="/smart-reports" class="nav-item active">▤ Smart Reports</a>
+
+    
+        <a href="/demand-forecasting" class="nav-item">📈 Demand Forecasting</a>
+        <a href="/ai-assistant" class="nav-item">🤖 Canvas AI Assistant</a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1>Smart Reports 📊</h1>
+                <p class="subtitle">
+                    Turn your café data into meaningful business reports.
+                </p>
+            </div>
+
+            <div class="header-label">
+                Your Business Reporting Studio
+            </div>
+        </header>
+
+        <!-- WELCOME -->
+        <section class="welcome">
+            <h2>Welcome to Smart Reports ☕</h2>
+
+            <p>
+                Generate meaningful business reports using your
+                CafeCanvas analytics. Explore sales performance,
+                menu insights, customer feedback and inventory
+                information through organised reports.
+            </p>
+        </section>
+
+        <!-- LIVE BUSINESS REPORT SUMMARY -->
+        <div class="section-title">📊 Live Business Report Summary</div>
+
+        <section class="overview">
+
+            <div class="overview-card">
+                <h3>💰 Sales Revenue</h3>
+                <p>
+                    Total Revenue:
+                    <strong>₹{{ "%.2f"|format(reports.sales_report.total_sales) }}</strong>
+                </p>
+                <p>
+                    Valid Transactions:
+                    <strong>{{ reports.sales_report.total_transactions }}</strong>
+                </p>
+                <p>
+                    Average Transaction:
+                    <strong>₹{{ "%.2f"|format(reports.sales_report.average_transaction) }}</strong>
+                </p>
+            </div>
+
+            <div class="overview-card">
+                <h3>🍽️ Menu Performance</h3>
+                <p>
+                    Total Menu Revenue:
+                    <strong>₹{{ "%.2f"|format(reports.menu_report.total_menu_revenue) }}</strong>
+                </p>
+                <p>
+                    Items Analysed:
+                    <strong>{{ reports.menu_report.total_items }}</strong>
+                </p>
+                <p>
+                    Best Performing Item:
+                    <strong>{{ reports.menu_report.best_item.item if reports.menu_report.best_item else "No data" }}</strong>
+                </p>
+            </div>
+
+            <div class="overview-card">
+                <h3>💬 Customer Voice</h3>
+                <p>
+                    Total Reviews:
+                    <strong>{{ reports.customer_report.total_reviews }}</strong>
+                </p>
+                <p>
+                    Average Rating:
+                    <strong>{{ reports.customer_report.average_rating }}/5</strong>
+                </p>
+                <p>
+                    Negative Reviews:
+                    <strong>{{ reports.customer_report.negative_count }}</strong>
+                </p>
+            </div>
+
+            <div class="overview-card">
+                <h3>📦 Inventory Overview</h3>
+                <p>
+                    Total Ingredients:
+                    <strong>{{ reports.inventory_report.total_ingredients }}</strong>
+                </p>
+                <p>
+                    Inventory Value:
+                    <strong>₹{{ "%.2f"|format(reports.inventory_report.total_inventory_value) }}</strong>
+                </p>
+                <p>
+                    Low Stock Ingredients:
+                    <strong>{{ reports.inventory_report.low_stock_count }}</strong>
+                </p>
+                <p>
+                    Out of Stock:
+                    <strong>{{ reports.inventory_report.out_of_stock_count }}</strong>
+                </p>
+            </div>
+
+        </section>
+
+        <!-- REPORT CATEGORIES -->
+        <div class="section-title">📁 Available Report Categories</div>
+
+        <section class="report-grid">
+
+            <div class="report-card">
+                <div class="report-icon">💰</div>
+                <h3>Sales & Revenue Report</h3>
+                <p>
+                    Analyse total revenue, valid transactions,
+                    monthly sales trends and payment methods.
+                </p>
+                <span class="report-tag">Sales Analytics</span>
+                <br>
+                <a href="/generate-sales-report" class="download-btn">
+                    ⬇ Download Sales PDF
+                </a>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon">🍽️</div>
+                <h3>Menu Performance Report</h3>
+                <p>
+                    Review item-wise revenue, quantities,
+                    top-performing and lowest-revenue products.
+                </p>
+                <span class="report-tag">Menu Analytics</span>
+                <br>
+                <a href="/generate-menu-report" class="download-btn">
+                    ⬇ Download Menu PDF
+                </a>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon">💬</div>
+                <h3>Customer Voice Report</h3>
+                <p>
+                    Understand customer ratings, sentiment
+                    distribution and common feedback keywords.
+                </p>
+                <span class="report-tag">Customer Analytics</span>
+                <br>
+                <a href="/generate-customer-report" class="download-btn">
+                    ⬇ Download Customer PDF
+                </a>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon">📦</div>
+                <h3>Inventory Report</h3>
+                <p>
+                    Monitor ingredient quantities, stock values,
+                    availability and restocking requirements.
+                </p>
+                <span class="report-tag">Inventory Analytics</span>
+                <br>
+                <a href="/generate-inventory-report" class="download-btn">
+                    ⬇ Download Inventory PDF
+                </a>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon">📊</div>
+                <h3>Overall Business Report</h3>
+                <p>
+                    Combine important business indicators from
+                    the available CafeCanvas modules.
+                </p>
+                <span class="report-tag">Complete Overview</span>
+                <br>
+                <a href="/generate-overall-report" class="download-btn">
+                    ⬇ Download Overall PDF
+                </a>
+            </div>
+
+        </section>
+
+        <!-- REPORT OVERVIEW -->
+        <div class="section-title">📈 Report Studio Overview</div>
+
+        <section class="overview">
+
+            <div class="overview-card">
+                <h3>📑 Multiple Report Types</h3>
+                <p>
+                    Explore five report categories covering
+                    different areas of café operations.
+                </p>
+            </div>
+
+            <div class="overview-card">
+                <h3>📊 Data-Driven Reports</h3>
+                <p>
+                    Use existing CafeCanvas analytics instead
+                    of manually entering business figures.
+                </p>
+            </div>
+
+            <div class="overview-card">
+                <h3>📥 PDF Downloads</h3>
+                <p>
+                    Download professional reports for
+                    business review and record keeping.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- RECENT REPORTS -->
+        <div class="section-title">🕒 Recent Reports</div>
+
+        <section class="recent">
+
+            <p>
+                Your five PDF report types are ready to generate
+                using the download buttons above. Each click creates
+                a fresh report from the latest available CafeCanvas analytics.
+            </p>
+
+            <p style="margin-top: 10px;">
+                Generated PDF files are saved in the project's
+                <strong>generated_reports</strong> folder.
+            </p>
+
+        </section>
+
+        <!-- FOOTER -->
+        <div class="note">
+            <strong>About Smart Reports:</strong>
+            This module brings together CafeCanvas analytics
+            into structured business reports. Use the download
+            buttons above to generate PDF reports from the latest
+            available sales, menu, customer and inventory data.
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
