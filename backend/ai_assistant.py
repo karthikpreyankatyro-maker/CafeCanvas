@@ -1,5 +1,7 @@
 
 import os
+import time
+
 from dotenv import load_dotenv
 from google import genai
 
@@ -30,9 +32,48 @@ client = genai.Client(api_key=API_KEY)
 
 MODEL_NAME = "gemini-3.6-flash"
 
+MAX_RETRIES = 3
+
 
 # ==========================================
-# 3. CANVAS AI RESPONSE FUNCTION
+# 3. CHECK IF ERROR IS TEMPORARY
+# ==========================================
+
+def is_retryable_error(error):
+
+    error_text = str(error).lower()
+
+    status_code = (
+        getattr(error, "status_code", None)
+        or getattr(error, "code", None)
+    )
+
+    if status_code in (429, 500, 502, 503, 504):
+        return True
+
+    temporary_errors = [
+        "503",
+        "unavailable",
+        "high demand",
+        "429",
+        "resource exhausted",
+        "rate limit",
+        "500",
+        "502",
+        "504",
+        "deadline exceeded",
+        "temporarily unavailable",
+        "timeout"
+    ]
+
+    return any(
+        message in error_text
+        for message in temporary_errors
+    )
+
+
+# ==========================================
+# 4. CANVAS AI RESPONSE FUNCTION
 # ==========================================
 
 def ask_gemini(question, history=None):
@@ -130,15 +171,47 @@ Answer the latest question using the business data
 and previous conversation where relevant.
 """
 
-        response = client.models.generate_content(
-            model=MODEL_NAME,
-            contents=prompt
-        )
+        # ==========================================
+        # AUTOMATIC RETRY FOR TEMPORARY GEMINI ERRORS
+        # ==========================================
 
-        if response.text:
-            return response.text.strip()
+        for attempt in range(MAX_RETRIES):
 
-        return "Gemini did not return a response. Please try again."
+            try:
+
+                response = client.models.generate_content(
+                    model=MODEL_NAME,
+                    contents=prompt
+                )
+
+                if response.text:
+                    return response.text.strip()
+
+                return (
+                    "Gemini did not return a response. "
+                    "Please try again."
+                )
+
+            except Exception as error:
+
+                if (
+                    is_retryable_error(error)
+                    and attempt < MAX_RETRIES - 1
+                ):
+
+                    wait_time = 2 ** (attempt + 1)
+
+                    print(
+                        f"Gemini temporarily unavailable. "
+                        f"Retrying in {wait_time} seconds "
+                        f"(attempt {attempt + 2}/{MAX_RETRIES})..."
+                    )
+
+                    time.sleep(wait_time)
+
+                    continue
+
+                raise
 
     except Exception as error:
 
@@ -147,6 +220,24 @@ and previous conversation where relevant.
         print("Error details:", str(error))
         print("==================================\n")
 
+        error_text = str(error).lower()
+
+        if "503" in error_text or "unavailable" in error_text:
+
+            return (
+                "Gemini is currently experiencing high demand. "
+                "I tried reconnecting automatically, but the "
+                "service is still unavailable. Please try again "
+                "in a little while."
+            )
+
+        if "429" in error_text or "resource exhausted" in error_text:
+
+            return (
+                "The Gemini API usage limit has been reached. "
+                "Please try again later."
+            )
+
         return (
             f"Gemini connection error: "
             f"{type(error).__name__}: {error}"
@@ -154,7 +245,7 @@ and previous conversation where relevant.
 
 
 # ==========================================
-# 4. TERMINAL TEST
+# 5. TERMINAL TEST
 # ==========================================
 
 if __name__ == "__main__":
